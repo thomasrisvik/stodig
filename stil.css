@@ -75,6 +75,12 @@ nav button { min-width: 0; padding: 0 2px; }
 nav svg { width: 28px; height: 28px; }
 nav button[aria-current=page] { color: var(--gran); box-shadow: inset 0 4px 0 var(--lave); }
 
+/* Ny versjon */
+dialog#oppdater { width: calc(100% - 40px); max-width: 420px; height: fit-content; margin: auto; padding: 26px 22px 22px; border-radius: 18px; }
+#oppdater p { margin-top: 10px; }
+#oppdater .knapp { margin-top: 20px; }
+#oppdater .knapp:disabled { opacity: .65; }
+
 /* Øvelsesark */
 dialog { border: 0; padding: 0; width: 100%; max-width: 600px; height: 100%; height: var(--hoyde, 100%); max-height: none; margin: 0 auto; background: var(--hvit); color: inherit; overscroll-behavior: contain; }
 dialog::backdrop { background: rgba(12,31,26,.55); }

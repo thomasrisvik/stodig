@@ -54,8 +54,11 @@ Varslene vises ikke i kalenderen. De slås av samme sted.
 | `motivasjon.js` | Siden Umotivert: fakta, reisedato og musikk |
 | `varsler.js` | Varsler fra appen. Her limes adressen til Cloudflare inn |
 | `varseltjeneste/` | Koden og oppskriften til Cloudflare |
+| `oppdatering.js` | Boksen «Ny versjon er klar» |
 | `stil.css` | Farger og størrelser |
 | `sw.js` | Gjør at appen virker uten nett |
+
+**Øk `VERSJON` øverst i `app.js`** med én hver gang, og skriv i `NYTT` hva som er nytt (uten enkle fnutter i teksten). Da får alle telefoner boksen «Ny versjon er klar».
 
 Push endringene, så får telefonen den nye versjonen neste gang appen åpnes med nett. Framgangen blir liggende.
 

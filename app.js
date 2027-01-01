@@ -1,6 +1,8 @@
 'use strict';
 /* Alt lagres bare på denne telefonen, under nøkkelen LAGER. */
-const VERSJON = 13; // vises nederst under Info
+// Øk tallet for hver ny utgave, ellers får ikke telefonene beskjed. NYTT vises i boksen «Ny versjon er klar».
+const VERSJON = 14;
+const NYTT = 'Appen sier fra selv når det er kommet en ny versjon.';
 const LAGER = 'stodig-v1', START = '2027-01-01';
 const $ = s => document.querySelector(s);
 const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -436,4 +438,5 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) naviga
 tegn();
 hentSanger().catch(() => {});
 finnNettsanger().catch(() => {});
+startOppdatering();
 startVarsler();
