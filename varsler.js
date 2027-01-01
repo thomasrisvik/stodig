@@ -1,6 +1,6 @@
 /* Varsler fra appen selv, klokken 9 og 18.
    Lim inn adressen til varseltjenesten på Cloudflare mellom fnuttene. Se varseltjeneste/OPPSETT.md. */
-const VARSEL_URL = 'https://stodig-varsler.DITTNAVN.workers.dev';
+const VARSEL_URL = 'https://stodig-varsler.thomas-risvik2.workers.dev';
 
 const VARSELLAGER = 'stodig-varsler';
 const varselUrl = () => VARSEL_URL.trim().replace(/\/+$/, '');
