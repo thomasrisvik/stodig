@@ -69,11 +69,14 @@ a { color: var(--gran-lys); }
 /* Meny nederst */
 nav { flex: none; background: #fff; border-top: 1.5px solid var(--rim); display: flex; justify-content: center; padding-bottom: env(safe-area-inset-bottom); }
 nav button { flex: 1; max-width: 150px; min-height: 72px; border: 0; background: none; color: var(--dempet); font-weight: 650; font-size: 1rem; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; }
+nav button { min-width: 0; padding: 0 2px; }
+@media (max-width: 480px) { nav button { font-size: .9375rem; } }
+@media (max-width: 374px) { nav button { font-size: .75rem; } }
 nav svg { width: 28px; height: 28px; }
 nav button[aria-current=page] { color: var(--gran); box-shadow: inset 0 4px 0 var(--lave); }
 
 /* Øvelsesark */
-dialog { border: 0; padding: 0; width: 100%; max-width: 600px; height: 100%; max-height: none; margin: 0 auto; background: var(--hvit); color: inherit; overscroll-behavior: contain; }
+dialog { border: 0; padding: 0; width: 100%; max-width: 600px; height: 100%; height: var(--hoyde, 100%); max-height: none; margin: 0 auto; background: var(--hvit); color: inherit; overscroll-behavior: contain; }
 dialog::backdrop { background: rgba(12,31,26,.55); }
 .arktopp { position: sticky; top: 0; z-index: 2; background: #fff; display: flex; justify-content: space-between; align-items: center; padding: calc(8px + env(safe-area-inset-top)) 20px 8px; }
 .arktopp button { min-height: 48px; border: 0; background: var(--sno); border-radius: 10px; padding: 8px 18px; font-weight: 700; }
@@ -120,6 +123,17 @@ dialog::backdrop { background: rgba(12,31,26,.55); }
 .tekst { margin-top: 10px; }
 .tekst > * + * { margin-top: 10px; }
 .tekst ul { padding-left: 1.1em; }
+
+/* Umotivert */
+.reise { background: #1d5f8a; color: #fff; border-radius: 14px; padding: 18px 20px; }
+.reise p:first-child { font-size: 1.375rem; font-weight: 700; line-height: 1.2; }
+.reise b { font-size: 3.25rem; line-height: 1; font-weight: 780; margin-right: 4px; font-variant-numeric: tabular-nums; }
+.reise p + p { margin-top: 10px; }
+.boks.ute { background: #e3efe9; }
+.spill { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+.spill .knapp + .knapp { margin-top: 0; }
+.rad b { overflow-wrap: anywhere; }
+.fjern { border: 0; background: none; color: #8a2516; font-weight: 650; min-width: 84px; padding: 0 14px; }
 
 #melding { position: absolute; left: 50%; bottom: calc(92px + env(safe-area-inset-bottom)); transform: translate(-50%, 24px); width: max-content; max-width: calc(100% - 32px); background: var(--gran); color: #fff; padding: 14px 20px; border-radius: 12px; font-weight: 650; opacity: 0; pointer-events: none; transition: .25s; z-index: 9; }
 #melding.vis { opacity: 1; transform: translate(-50%, 0); }
