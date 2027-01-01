@@ -19,6 +19,7 @@ const OVELSER = {
     dose: ['5 ganger, støtt deg med begge hender', '10 ganger, støtt deg med én hånd', '10 ganger uten å bruke hendene', '2 × 10 ganger uten å bruke hendene'],
     steg: ['Sitt langt fram på en stødig stol som står inntil veggen.', 'Sett føttene litt bak knærne og len deg fram.', 'Reis deg helt opp og stå stille et øyeblikk.', 'Sett deg sakte ned igjen. Tell til tre.'],
     passPa: 'Blir du svimmel når du reiser deg, setter du deg ned og venter. Skjer det flere ganger, ring legen.',
+    ute: ['Du kan også gjøre den ute', 'Bruk en benk som står støtt.'],
     hvorfor: 'Trener lår og sete, de samme musklene som gjør jobben når du løfter tungt fra bakken.'
   },
   tahev: {
@@ -27,6 +28,7 @@ const OVELSER = {
     dose: ['10 ganger med støtte', '2 × 10 ganger med støtte', '10 ganger uten støtte', '2 × 10 ganger uten støtte'],
     steg: ['Stå med hoftebreddes avstand mellom føttene.', 'Løft hælene sakte til du står på tærne.', 'Senk hælene rolig ned igjen.'],
     passPa: 'Legg like mye vekt på begge føttene. Gjør det vondt i foten som er operert, løfter du lavere.',
+    ute: ['Du kan også gjøre den ute', 'Hold i et gjerde eller et tre.'],
     hvorfor: 'Sterke legger gir kraft i steget og godt feste i bakkene.'
   },
   hofte: {
@@ -35,6 +37,7 @@ const OVELSER = {
     dose: ['10 ganger med hvert ben', '2 × 10 ganger med hvert ben', '2 × 10 med hvert ben, hold 3 sekunder på toppen', '2 × 10 med hvert ben, gjerne med 1 kg vektmansjett'],
     steg: ['Hold i en stødig stolrygg eller benken.', 'Stå rett opp og løft det ene benet ut til siden.', 'Senk benet sakte. Gjør ferdig det ene benet før du bytter.'],
     passPa: 'Hold overkroppen rett. Et lite løft er nok.',
+    ute: ['Du kan også gjøre den ute', 'Hold i et gjerde eller et tre.'],
     hvorfor: 'Sterke hofter gir stødige steg, særlig i skog og ulendt terreng.'
   },
   kneboy: {
@@ -43,6 +46,7 @@ const OVELSER = {
     dose: ['10 ganger med støtte', '10 ganger uten støtte', '2 × 10 ganger uten støtte', '3 × 10 ganger uten støtte'],
     steg: ['Stå med hoftebreddes avstand mellom føttene og tærne fram.', 'Bøy knærne litt, som om du skal sette deg.', 'Stopp når hælene så vidt vil løfte seg, og rett deg opp.'],
     passPa: 'Ikke gå dypere enn at det kjennes godt i knærne.',
+    ute: ['Du kan også gjøre den ute', 'Hold i et gjerde eller et rekkverk når du trenger støtte.'],
     hvorfor: 'Samme bevegelse som når du plukker opp ved fra bakken.'
   },
   vegg: {
@@ -52,6 +56,7 @@ const OVELSER = {
     dose: ['', '8 ganger', '2 × 8 ganger', '2 × 12 ganger'],
     steg: ['Stå en armlengde fra veggen med hendene i skulderhøyde.', 'Bøy armene og før brystet rolig mot veggen.', 'Skyv deg tilbake. Pust ut når du skyver.'],
     passPa: 'Ikke hold pusten. Stopp hvis det drar eller gjør vondt ved operasjonsarret.',
+    ute: ['Du kan også gjøre den ute', 'Bruk husveggen eller et solid tre.'],
     hvorfor: 'Bygger opp igjen overkroppen til å bære ved og svinge øksa.'
   },
   trinn: {
@@ -61,6 +66,7 @@ const OVELSER = {
     dose: ['', '', '8 ganger med hvert ben, hold i rekkverket', '2 × 8 ganger med hvert ben, hold i rekkverket'],
     steg: ['Stå foran det nederste trinnet og hold i rekkverket.', 'Sett hele foten på trinnet og gå opp.', 'Gå rolig ned igjen med samme fot først.'],
     passPa: 'Hold i rekkverket hele veien.',
+    ute: ['Du kan også gjøre den ute', 'Bruk trappa ute, så lenge den har rekkverk og er tørr.'],
     hvorfor: 'Trener trapper, bakker og ujevn skogsbunn.'
   },
   gatur: {
@@ -77,6 +83,7 @@ const OVELSER = {
     dose: ['10 steg hver vei, med støtte', '2 × 10 steg hver vei, med støtte', '2 × 10 steg hver vei, uten støtte', '3 × 10 steg hver vei, uten støtte'],
     steg: ['Stå vendt mot kjøkkenbenken med hendene på kanten.', 'Ta et steg til siden og samle føttene.', 'Gå langs hele benken og så tilbake.'],
     passPa: 'Sørg for fri bane langs benken.',
+    ute: ['Du kan også gjøre den ute', 'Gå langs et gjerde på flatt og tørt underlag.'],
     hvorfor: 'Trener det raske sidesteget du trenger på rot, stein og is.'
   },
   tandem: {
@@ -86,6 +93,7 @@ const OVELSER = {
     sek: [10, 10, 20, 30], runder: [2, 2, 2, 2], bytt: 'Bytt hvilken fot som står foran',
     steg: ['Stå ved benken og sett den ene foten rett foran den andre.', 'Hælen foran skal nesten berøre tærne bak.', 'Se rett fram og stå stille. Bytt så fot.'],
     passPa: 'Stå så nær benken at du kan gripe den med en gang.',
+    ute: ['Du kan også gjøre den ute', 'Stå ved et gjerde på flatt og tørt underlag.'],
     hvorfor: 'En smal fotstilling lærer kroppen å holde balansen med små justeringer.'
   },
   ettben: {
@@ -95,6 +103,7 @@ const OVELSER = {
     sek: [5, 10, 10, 30], runder: [2, 2, 2, 2], bytt: 'Bytt ben',
     steg: ['Stå ved benken og hold i kanten.', 'Løft den ene foten litt fra gulvet.', 'Hold blikket på et fast punkt. Bytt så ben.'],
     passPa: 'Stå nær benken. Vingler du, er det bare å sette foten ned og begynne på nytt.',
+    ute: ['Gjør den mens kaffen trakter', 'Da er du ferdig før koppen er full.'],
     hvorfor: 'Trener ankler og hofter til å reagere raskt når underlaget er ujevnt.'
   },
   linje: {
@@ -104,6 +113,7 @@ const OVELSER = {
     dose: ['', '', '10 steg, med støtte', '2 × 10 steg, uten støtte'],
     steg: ['Stå ved siden av benken med én hånd på kanten.', 'Gå framover og sett hælen rett foran tærne for hvert steg.', 'Snu rolig ved enden og gå tilbake.'],
     passPa: 'Ta tak i benken når du trenger det.',
+    ute: ['Du kan også gjøre den ute', 'Gå langs et gjerde på flatt og tørt underlag.'],
     hvorfor: 'Trener balansen mens du er i bevegelse, slik du trenger på smale stier.'
   }
 };

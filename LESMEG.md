@@ -25,13 +25,25 @@ Vil du bare prøve den på egen maskin, kjører du `python3 -m http.server` i ma
 ## 2. Legg inn på iPhone
 
 1. Åpne adressen i **Safari**.
-2. Åpne `https://BRUKERNAVN.github.io/stodig/paaminnelser.ics` og legg til begge hendelsene. Da kommer det varsel klokken 09.00 og 18.00 hver dag.
-3. Gå tilbake til appen. Trykk på **Del**, velg **Legg til på Hjem-skjerm**, og la valget om å åpne som nettapp stå på.
-4. Åpne appen fra **ikonet** før du skriver inn navn og begynner. Safari og ikonet har hver sin lagring.
+2. Trykk på **Del**, velg **Legg til på Hjem-skjerm**, og la valget om å åpne som nettapp stå på.
+3. Åpne appen fra **ikonet** før du skriver inn navn og begynner. Safari og ikonet har hver sin lagring.
 
-Kommer det ikke opp noe når du åpner kalenderfilen, sender du `paaminnelser.ics` på e-post og åpner vedlegget i Mail. Sjekk at Kalender har lov til å varsle under **Innstillinger → Varslinger → Kalender**.
+### Varsler klokken 09.00 og 18.00
 
-Vil dere slutte med påminnelsene, sletter dere hendelsen i Kalender og velger å slette alle framtidige.
+1. Åpne **Snarveier** på telefonen, og velg **Automatisering**.
+2. Trykk **+ → Tidspunkt**. Sett 09.00, **Daglig** og **Kjør umiddelbart**, og trykk **Neste**.
+3. Velg en ny, tom automatisering, og legg til handlingen **Vis varsling** med teksten «Tid for morgenøkten».
+4. Gjør det samme for 18.00 med «Tid for kveldsøkten».
+
+Varslene vises ikke i kalenderen. De slås av samme sted.
+
+**Bedre: varsler fra appen selv.** Følg `varseltjeneste/OPPSETT.md`. Da kommer varselet fra Stødig, åpner appen når man trykker på det, og uteblir når dagens økter er gjort.
+
+### Musikk
+
+**På GitHub:** lag en mappe som heter `musikk`, og kall filene `1.mp3`, `2.mp3`, `3.mp3`, `4.mp3` og `5.mp3`. Last opp hele mappen. Navnene som vises i appen, endres i `NETTSANGER` i `motivasjon.js`. Repoet er offentlig, så bruk bare musikk som er fri å dele. Sangene trenger nett.
+
+**Bare på telefonen (for kjøpt musikk):** send MP3-filene til telefonen og lagre dem i **Filer**. Åpne appen fra ikonet, gå til **Umotivert**, og trykk **Legg til sanger**. De lagres bare på den telefonen og virker uten nett.
 
 ## 3. Endre noe
 
@@ -39,9 +51,11 @@ Vil dere slutte med påminnelsene, sletter dere hendelsen i Kalender og velger �
 | --- | --- |
 | `ovelser.js` | Øvelser, doser på de fire trinnene, ukeplan og tegninger |
 | `app.js` | Sidene, avkryssing, nedtelling, tester og framgang |
+| `motivasjon.js` | Siden Umotivert: utfordringer, fakta, reisedato og musikk |
+| `varsler.js` | Varsler fra appen. Her limes adressen til Cloudflare inn |
+| `varseltjeneste/` | Koden og oppskriften til Cloudflare |
 | `stil.css` | Farger og størrelser |
 | `sw.js` | Gjør at appen virker uten nett |
-| `paaminnelser.ics` | Påminnelsene klokken 09.00 og 18.00 |
 
 Push endringene, så får telefonen den nye versjonen neste gang appen åpnes med nett. Framgangen blir liggende.
 
