@@ -1,5 +1,6 @@
 'use strict';
 /* Alt lagres bare på denne telefonen, under nøkkelen LAGER. */
+const VERSJON = 5; // vises nederst under Hjelp
 const LAGER = 'stodig-v1', START = '2027-01-01';
 const $ = s => document.querySelector(s);
 const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -68,6 +69,23 @@ function skjul(n, ny) {
     <rect x="8" y="163" width="344" height="9" fill="#a8321f"/><rect x="8" y="20" width="10" height="152" fill="#fff"/><rect x="342" y="20" width="10" height="152" fill="#fff"/>
     <path d="M0 26L10 4H350L360 26z" fill="#0c1f1a"/><path d="M9 6Q60-3 120 3T240 2T351 6L354 12Q300 8 250 13T150 11T60 13T6 12z" fill="#fff"/></svg>`;
 }
+
+const tilTopps = () => { $('#side').scrollTop = 0; };
+/* Setter høyden til plassen appen faktisk har.
+   Ikonet på Hjem-skjermen: med «black-translucent» i index.html fyller appen hele skjermen, og #klokkefelt holder klokken fri.
+   Er ikonet lagt til med «default», starter appen under klokken, men iPhone oppgir likevel full skjermhøyde. Da trekker vi fra klokkefeltet selv. */
+function maalHoyde() {
+  let h = Math.min(window.innerHeight, document.documentElement.clientHeight);
+  const ikon = navigator.standalone === true, staaende = window.innerHeight > window.innerWidth;
+  if (ikon && staaende && $('#klokkefelt').offsetHeight === 0 && h > screen.height - 20) h -= screen.height >= 800 ? 62 : 20;
+  if (h > 200) document.documentElement.style.setProperty('--hoyde', h + 'px');
+}
+maalHoyde();
+// Retter opp visningen hvis iPhone har forskjøvet den (delingsmeny, tastatur)
+function rettOpp() { maalHoyde(); if (!/INPUT|TEXTAREA/.test(document.activeElement?.tagName || '') && (window.scrollX || window.scrollY)) window.scrollTo(0, 0); }
+['focus', 'pageshow', 'resize', 'orientationchange'].forEach(h => window.addEventListener(h, () => setTimeout(rettOpp, 60)));
+document.addEventListener('visibilitychange', () => setTimeout(rettOpp, 60));
+document.addEventListener('focusout', () => setTimeout(rettOpp, 120));
 
 /* ---------- Sider ---------- */
 let fane = 'idag', visDag = iDag(), nyKubbe = false, sistIdag = iDag();
@@ -203,7 +221,7 @@ function sideHjelp() {
     <p>Balansetrening ser ut til å gi størst effekt med tre økter i uken i 11–12 uker. Det passer med oppsettet her.</p>
     <ul><li><a href="https://pubmed.ncbi.nlm.nih.gov/30703272/" target="_blank" rel="noopener">Cochrane 2019: trening og fall</a></li><li><a href="https://link.springer.com/article/10.1007/s40279-015-0375-y" target="_blank" rel="noopener">Lesinski 2015: hvor mye balansetrening</a></li><li><a href="https://www.med.unc.edu/aging/cgwep/files/2018/09/OtagoExercises.pdf" target="_blank" rel="noopener">Øvelsesheftet til Otago-programmet</a></li><li><a href="https://pubmed.ncbi.nlm.nih.gov/10380242/" target="_blank" rel="noopener">Jones 1999: reise seg på 30 sekunder</a></li><li><a href="https://www.cdc.gov/steadi/media/pdfs/STEADI-Assessment-4Stage-508.pdf" target="_blank" rel="noopener">CDC: balansetesten med fire stillinger</a></li><li><a href="https://www.helsedirektoratet.no/faglige-rad/fallforebygging-hos-eldre" target="_blank" rel="noopener">Helsedirektoratet: fallforebygging hos eldre</a></li></ul>
     <p class="dempet">Studiene gjelder folk over 60 generelt, ikke folk som nettopp er operert. Appen erstatter ikke råd fra lege eller fysioterapeut.</p></section>
-  <section class="del tekst"><h2>Sikkerhetskopi</h2><p>Framgangen ligger bare på denne telefonen. Ta en kopi av og til.</p><button class="knapp lys" data-kopi="1">Lagre en kopi</button><button class="knapp lys" data-hent="1">Hent inn en kopi</button><input type="file" id="fil" accept=".json,application/json" hidden></section>`;
+  <section class="del tekst"><h2>Sikkerhetskopi</h2><p>Framgangen ligger bare på denne telefonen. Ta en kopi av og til.</p><button class="knapp lys" data-kopi="1">Lagre en kopi</button><button class="knapp lys" data-hent="1">Hent inn en kopi</button><input type="file" id="fil" accept=".json,application/json" hidden><p class="dempet" style="margin-top:28px">Versjon ${VERSJON}</p></section>`;
 }
 
 /* ---------- Øvelsesark og nedtelling ---------- */
@@ -214,9 +232,9 @@ function stoppKlokke() { clearInterval(klokke); klokke = null; try { vaaken?.rel
 function tell(sek, vis, ferdig) { const slutt = Date.now() + sek * 1000; let sist = sek; vis(sek); clearInterval(klokke); klokke = setInterval(() => { const n = Math.max(0, Math.ceil((slutt - Date.now()) / 1000)); if (n !== sist) { sist = n; vis(n); } if (n <= 0) { clearInterval(klokke); klokke = null; ferdig(); } }, 100); }
 const tid = s => s >= 60 ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` : String(s);
 
-function visArk(html) { stoppKlokke(); const a = $('#ark'); a.innerHTML = html; if (!a.open) a.showModal(); a.scrollTop = 0; document.body.style.overflow = 'hidden'; }
+function visArk(html) { stoppKlokke(); const a = $('#ark'); a.innerHTML = html; if (!a.open) a.showModal(); a.scrollTop = 0; }
 function lukkArk() { stoppKlokke(); $('#ark').close(); }
-$('#ark').addEventListener('close', () => { stoppKlokke(); aapen = null; document.body.style.overflow = ''; tegn(); });
+$('#ark').addEventListener('close', () => { stoppKlokke(); aapen = null; tegn(); });
 
 function apne(id, bareSe) {
   const o = OVELSER[id], k = visDag, d = dagen(k), kort = !bareSe && d.form === 'sliten', t = bareSe ? Math.max(visTrinn, o.fraTrinn || 1) : d.trinn, g = d.gjort.includes(id);
@@ -352,17 +370,17 @@ function settTrinn(t) {
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const s = b.dataset;
   if (s.start) begynn();
-  else if (s.fane) { fane = s.fane; visDag = iDag(); visTrinn = data.trinn; tegn(); scrollTo(0, 0); }
+  else if (s.fane) { fane = s.fane; visDag = iDag(); visTrinn = data.trinn; tegn(); tilTopps(); }
   else if (s.kryss) { kryss(s.kryss); tegn(); document.querySelector(`[data-kryss="${s.kryss}"]`)?.focus({ preventScroll: true }); }
   else if (s.apne) apne(s.apne, !!s.se);
   else if (s.lukk) lukkArk();
-  else if (s.ferdig) { const la = kryss(s.ferdig); const p = planFor(visDag), liste = p.morgen.includes(s.ferdig) ? p.morgen : p.kveld, neste = liste.slice(liste.indexOf(s.ferdig) + 1).find(x => !dagen(visDag).gjort.includes(x)); if (la && neste) apne(neste); else { lukkArk(); scrollTo(0, 0); } }
+  else if (s.ferdig) { const la = kryss(s.ferdig); const p = planFor(visDag), liste = p.morgen.includes(s.ferdig) ? p.morgen : p.kveld, neste = liste.slice(liste.indexOf(s.ferdig) + 1).find(x => !dagen(visDag).gjort.includes(x)); if (la && neste) apne(neste); else { lukkArk(); tilTopps(); } }
   else if (s.klokke) startKlokke(b);
   else if (s.form) { endreDag(visDag, d => d.form = d.form === s.form ? '' : s.form); tegn(); }
   else if (s.folelse) { endreDag(visDag, d => d.folelse = s.folelse); tegn(); meld('Notert'); }
-  else if (s.dag) { visDag = s.dag === 'idag' ? iDag() : s.dag; fane = 'idag'; tegn(); scrollTo(0, 0); }
-  else if (s.trinn) { if ($('#ark').open) lukkArk(); fane = 'idag'; settTrinn(+s.trinn); scrollTo(0, 0); }
-  else if (s.vistrinn) { visTrinn = +s.vistrinn; fane = 'ovelser'; tegn(); scrollTo(0, 0); }
+  else if (s.dag) { visDag = s.dag === 'idag' ? iDag() : s.dag; fane = 'idag'; tegn(); tilTopps(); }
+  else if (s.trinn) { if ($('#ark').open) lukkArk(); fane = 'idag'; settTrinn(+s.trinn); tilTopps(); }
+  else if (s.vistrinn) { visTrinn = +s.vistrinn; fane = 'ovelser'; tegn(); tilTopps(); }
   else if (s.trinntest) trinntest();
   else if (s.ttneste) { if (!maaling.verdi && !tt.sett) { tt.sett = true; meld('Skriv inn hvor mange ganger det ble. Trykk Videre igjen hvis det ble null.'); return; } tt.stol = maaling.verdi; data.tester = data.tester.filter(x => !(x.type === 'stol' && x.dato === iDag())); data.tester.push({ type: 'stol', dato: iDag(), verdi: tt.stol }); lagre(); tt.stol >= KRAV[tt.til].stol ? trinntest2() : trinnresultat(); }
   else if (s.ttklokke) ttKlokke(b);
@@ -373,7 +391,7 @@ document.addEventListener('click', e => {
   else if (s.testklokke) testKlokke(b);
   else if (s.tell) { maaling.verdi = Math.min(60, Math.max(0, maaling.verdi + +s.tell)); $('#verdi').textContent = maaling.verdi; }
   else if (s.lagretest) { data.tester = data.tester.filter(x => !(x.type === maaling.id && x.dato === iDag())); data.tester.push({ type: maaling.id, dato: iDag(), verdi: maaling.verdi }); lagre(); lukkArk(); meld('Resultatet er lagret'); }
-  else if (s.del) del();
+  else if (s.del) del().finally(() => setTimeout(rettOpp, 60));
   else if (s.kopi) kopi();
   else if (s.hent) $('#fil').click();
 });
@@ -384,7 +402,7 @@ document.addEventListener('change', e => {
 document.addEventListener('submit', e => { e.preventDefault(); begynn(); });
 function begynn() {
   if (document.querySelector('[name=plage]:checked') && !$('#legeok').checked) { $('#legeboks').scrollIntoView({ block: 'center' }); meld('Snakk med legen først, og kryss av når det er gjort'); return; }
-  data.navn = $('#navn').value.trim(); data.klar = true; data.trinn = !document.querySelector('[name=plage]:checked') && document.querySelectorAll('[name=klarer]:checked').length === 2 ? 2 : 1; visTrinn = data.trinn; lagre(); try { navigator.storage?.persist?.(); } catch {} tegn(); scrollTo(0, 0);
+  data.navn = $('#navn').value.trim(); data.klar = true; data.trinn = !document.querySelector('[name=plage]:checked') && document.querySelectorAll('[name=klarer]:checked').length === 2 ? 2 : 1; visTrinn = data.trinn; lagre(); try { navigator.storage?.persist?.(); } catch {} tegn(); tilTopps();
 }
 // Ny dag mens appen står åpen
 document.addEventListener('visibilitychange', () => { if (!document.hidden && sistIdag !== iDag()) { sistIdag = iDag(); visDag = iDag(); if (!$('#ark').open) tegn(); } });
