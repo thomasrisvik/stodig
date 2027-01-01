@@ -1,6 +1,6 @@
 'use strict';
 /* Alt lagres bare på denne telefonen, under nøkkelen LAGER. */
-const VERSJON = 11; // vises nederst under Info
+const VERSJON = 13; // vises nederst under Info
 const LAGER = 'stodig-v1', START = '2027-01-01';
 const $ = s => document.querySelector(s);
 const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -82,6 +82,22 @@ function maalHoyde() {
   if (h > 200) document.documentElement.style.setProperty('--hoyde', h + 'px');
 }
 maalHoyde();
+// Bunnen tones ut så lenge det er mer å lese. Den lille pilen vises bare til man begynner å rulle
+function oppdaterMer() {
+  for (const [boks, pil] of [[$('#side'), $('#mer')], [$('#ark'), $('#ark .mer')]]) if (pil) {
+    const vis = boks.scrollHeight - boks.clientHeight - boks.scrollTop > 12;
+    pil.parentElement.classList.toggle('harmer', vis);
+    pil.parentElement.classList.toggle('pek', vis && boks.scrollTop < 24);
+  }
+}
+['#side', '#ark'].forEach(b => $(b).addEventListener('scroll', oppdaterMer, { passive: true }));
+new ResizeObserver(oppdaterMer).observe($('#side'));
+document.fonts?.ready.then(oppdaterMer);
+document.addEventListener('change', () => requestAnimationFrame(oppdaterMer));
+document.addEventListener('click', e => {
+  const p = e.target.closest('.mer'); if (!p) return; const b = p.closest('#ark') || $('#side');
+  b.scrollBy({ top: b.clientHeight * .7, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+});
 // Retter opp visningen hvis iPhone har forskjøvet den (delingsmeny, tastatur)
 function rettOpp() { maalHoyde(); if (!/INPUT|TEXTAREA/.test(document.activeElement?.tagName || '') && (window.scrollX || window.scrollY)) window.scrollTo(0, 0); }
 ['focus', 'pageshow', 'resize', 'orientationchange'].forEach(h => window.addEventListener(h, () => setTimeout(rettOpp, 60)));
@@ -103,7 +119,7 @@ function tegnMeny() {
 function tegn() {
   tegnMeny();
   $('#side').innerHTML = !data.klar ? sideStart() : { idag: sideIdag, framgang: sideFramgang, ovelser: sideOvelser, umotivert: sideUmotivert, hjelp: sideHjelp }[fane]();
-  nyKubbe = false;
+  nyKubbe = false; oppdaterMer();
 }
 const STOPP = `<ul><li><b>Brystsmerter, plutselig tung pust eller besvimelse:</b> ring <a href="tel:113">113</a>.</li>
   <li><b>Svimmel eller uvel under øvelsene:</b> stopp, sett deg og ring legen samme dag.</li>
@@ -233,7 +249,7 @@ function stoppKlokke() { clearInterval(klokke); klokke = null; try { vaaken?.rel
 function tell(sek, vis, ferdig) { const slutt = Date.now() + sek * 1000; let sist = sek; vis(sek); clearInterval(klokke); klokke = setInterval(() => { const n = Math.max(0, Math.ceil((slutt - Date.now()) / 1000)); if (n !== sist) { sist = n; vis(n); } if (n <= 0) { clearInterval(klokke); klokke = null; ferdig(); } }, 100); }
 const tid = s => s >= 60 ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` : String(s);
 
-function visArk(html) { stoppKlokke(); const a = $('#ark'); a.innerHTML = html; $('#ark .arktopp > button')?.insertAdjacentHTML('beforebegin', `<span class="arkmusikk">${arkMusikk()}</span>`); if (!a.open) a.showModal(); a.scrollTop = 0; }
+function visArk(html) { stoppKlokke(); const a = $('#ark'); a.innerHTML = html; $('#ark .arktopp > button')?.insertAdjacentHTML('beforebegin', `<span class="arkmusikk">${arkMusikk()}</span>`); $('#ark .arkbunn')?.prepend(Object.assign($('#mer').cloneNode(true), { id: '' })); if (!a.open) a.showModal(); a.scrollTop = 0; oppdaterMer(); }
 function lukkArk() { stoppKlokke(); $('#ark').close(); }
 $('#ark').addEventListener('close', () => { stoppKlokke(); aapen = null; bareEn = false; tegn(); });
 

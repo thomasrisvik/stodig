@@ -75,12 +75,13 @@ function musikkHtml() {
     <div class="spill"><button class="knapp" data-m="spill">${s ? 'Pause' : 'Spill'}</button><button class="knapp lys" data-m="neste">Neste sang</button></div>` : '<p class="dempet">Legg inn noen sanger du liker, og sett dem på når du trener.</p>'}
     <p style="margin-top:12px"><button class="knapp lys" data-m="legg">Legg til sanger</button></p><input type="file" id="lydfil" accept="audio/*,.mp3,.m4a" multiple hidden>`;
 }
-// Linjen over menyen vises på alle sider så lenge en sang er i gang eller satt på pause
+// Den lille spilleren nede til høyre vises på alle sider så lenge en sang er i gang eller satt på pause
 const sangIGang = () => !!spiller.getAttribute('src') && !!sanger[sangNr];
+const NESTEIKON = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 5l10 7-10 7zM16.500 5H20v14h-3.500z"/></svg>', LUKKIKON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 const PAUSEIKON = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4h4.500v16H6zM13.500 4H18v16h-4.500z"/></svg>', SPILLIKON = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg>';
 function visLinje() {
   const l = $('#spillelinje'), i = sangIGang(), p = spiller.paused; l.hidden = !i; document.body.classList.toggle('medmusikk', i);
-  l.innerHTML = i ? `<span>${esc(sanger[sangNr].navn)}</span><button data-m="spill">${p ? SPILLIKON + 'Spill' : PAUSEIKON + 'Pause'}</button><button class="liten" data-m="${p ? 'stopp' : 'neste'}">${p ? 'Lukk' : 'Neste'}</button>` : '';
+  l.innerHTML = i ? `<button class="spillknapp" data-m="spill" aria-label="${p ? 'Spill' : 'Pause'}">${p ? SPILLIKON : PAUSEIKON}</button><span>${esc(sanger[sangNr].navn)}</span><button class="liten" data-m="${p ? 'stopp' : 'neste'}" aria-label="${p ? 'Lukk musikken' : 'Neste sang'}">${p ? LUKKIKON : NESTEIKON}</button>` : '';
   const a = $('#ark .arkmusikk'); if (a) a.innerHTML = arkMusikk();
 }
 const arkMusikk = () => sangIGang() ? `<button data-m="spill" aria-label="${spiller.paused ? 'Spill musikk' : 'Pause musikken'}">${spiller.paused ? SPILLIKON : PAUSEIKON}</button>` : '';

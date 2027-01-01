@@ -1,5 +1,5 @@
 /* Gjør at appen virker uten nett. Henter siste versjon når det er nett. */
-const LAGER = 'stodig-filer-11';
+const LAGER = 'stodig-filer-13';
 const FILER = ['./', 'index.html', 'stil.css', 'ovelser.js', 'motivasjon.js', 'varsler.js', 'app.js', 'skrift.woff2', 'manifest.webmanifest', 'ikon-180.png', 'ikon-192.png', 'ikon-512.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(LAGER).then(c => c.addAll(FILER)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(n => Promise.all(n.filter(x => x.startsWith('stodig-filer-') && x !== LAGER).map(x => caches.delete(x)))).then(() => self.clients.claim())));
