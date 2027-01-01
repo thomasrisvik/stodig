@@ -19,7 +19,7 @@ async function sjekkVersjon() {
 function nettoppForsokt(v) { try { const f = JSON.parse(localStorage.getItem(FORSOKT) || '{}'); return f.v === v && Date.now() - f.tid < 600000; } catch { return false; } }
 function visOppdatering() {
   const o = $('#oppdater');
-  if (!nyVersjon || o.open || document.hidden || $('#ark').open || klokke || !spiller.paused || nettoppForsokt(nyVersjon.v)) return;
+  if (!nyVersjon || o.open || document.hidden || $('#ark').open || $('#spillerark').open || klokke || !spiller.paused || nettoppForsokt(nyVersjon.v)) return;
   o.innerHTML = `<h1 id="oppdatertittel">Ny versjon er klar</h1>${nyVersjon.nytt ? `<p>${esc(nyVersjon.nytt)}</p>` : ''}<p class="dempet">Framgangen din blir liggende.</p><button class="knapp" id="oppdaterknapp">Oppdater</button>`;
   o.showModal();
 }
@@ -33,6 +33,7 @@ function startOppdatering() {
   $('#oppdater').addEventListener('close', visOppdatering);
   $('#oppdater').addEventListener('click', e => { if (e.target.id === 'oppdaterknapp') oppdater(); });
   $('#ark').addEventListener('close', () => setTimeout(visOppdatering, 400));
+  $('#spillerark').addEventListener('close', () => setTimeout(visOppdatering, 400));
   spiller.addEventListener('pause', () => setTimeout(visOppdatering, 1500));
   ['visibilitychange', 'pageshow'].forEach(h => (h === 'pageshow' ? window : document).addEventListener(h, () => sjekkVersjon()));
   window.addEventListener('online', () => sjekkVersjon());

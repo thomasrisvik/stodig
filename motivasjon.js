@@ -81,9 +81,45 @@ const NESTEIKON = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="tru
 const PAUSEIKON = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4h4.500v16H6zM13.500 4H18v16h-4.500z"/></svg>', SPILLIKON = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg>';
 function visLinje() {
   const l = $('#spillelinje'), i = sangIGang(), p = spiller.paused; l.hidden = !i; document.body.classList.toggle('medmusikk', i);
-  l.innerHTML = i ? `<button class="spillknapp" data-m="spill" aria-label="${p ? 'Spill' : 'Pause'}">${p ? SPILLIKON : PAUSEIKON}</button><span>${esc(sanger[sangNr].navn)}</span><button class="liten" data-m="${p ? 'stopp' : 'neste'}" aria-label="${p ? 'Lukk musikken' : 'Neste sang'}">${p ? LUKKIKON : NESTEIKON}</button>` : '';
+  l.innerHTML = i ? `<button class="spillknapp" data-m="spill" aria-label="${p ? 'Spill' : 'Pause'}">${p ? SPILLIKON : PAUSEIKON}</button><button class="navn" data-m="vis" aria-label="Åpne spilleren: ${esc(sanger[sangNr].navn)}">${esc(sanger[sangNr].navn)}</button><button class="liten" data-m="${p ? 'stopp' : 'neste'}" aria-label="${p ? 'Lukk musikken' : 'Neste sang'}">${p ? LUKKIKON : NESTEIKON}</button>` : '';
   const a = $('#ark .arkmusikk'); if (a) a.innerHTML = arkMusikk();
+  if ($('#spillerark').open) i ? tegnSpiller() : $('#spillerark').close();
 }
+
+/* Den store spilleren: navn, spoling, forrige og neste */
+let drar = false;
+const klokkeslett = s => Number.isFinite(s) ? `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}` : '0:00';
+const FORRIGEIKON = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 5L9 12l10 7zM7.500 5H4v14h3.500z"/></svg>';
+const spoleikon = (frem) => `<svg viewBox="0 0 40 40" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" ${frem ? '' : 'transform="matrix(-1 0 0 1 40 0)"'}><path d="M20 6a15 15 0 1 0 13 7.500"/><path d="M19 1.500L24.500 6 19 10.500"/></g><text x="20" y="26" text-anchor="middle" font-size="13" font-weight="750" fill="currentColor">15</text></svg>`;
+function apneSpiller() {
+  const d = $('#spillerark'); if (!sangIGang()) return;
+  d.innerHTML = `<div class="spillertopp"><span>Musikk</span><button data-m="lukkspiller">Lukk</button></div>
+    <div class="plate" aria-hidden="true"><svg viewBox="-50 -50 100 100"><circle r="49" fill="#4f3423"/><circle r="43" fill="#e9c78f"/><g fill="none" stroke="#b98a55"><circle r="35" stroke-width="1.600"/><circle r="27" stroke-width="2.200"/><circle r="19" stroke-width="1.600"/><circle r="11" stroke-width="2.200"/></g><circle r="4" fill="#b98a55"/><path d="M0 0L41 6M0 0L-20 30" stroke="#8a5f38" stroke-width="2"/></svg></div>
+    <div class="spillerbunn"><h1 id="sangnavn"></h1><p id="nestesang"></p>
+    <input type="range" id="spol" min="0" max="1" step="1" value="0" aria-label="Hvor i sangen"><div class="tider"><span id="tidnaa">0:00</span><span id="tidslutt">0:00</span></div>
+    <div class="knapper"><button data-m="forrige" aria-label="Forrige sang">${FORRIGEIKON}</button><button data-m="tilbake15" aria-label="15 sekunder tilbake">${spoleikon(false)}</button><button class="storspill" data-m="spill"></button><button data-m="fram15" aria-label="15 sekunder fram">${spoleikon(true)}</button><button data-m="neste" aria-label="Neste sang">${NESTEIKON}</button></div></div>`;
+  const spol = $('#spol'); drar = false;
+  spol.addEventListener('input', () => { drar = true; visTid(+spol.value); });
+  spol.addEventListener('change', () => { spolTil(+spol.value); drar = false; });
+  if (!d.open) d.showModal(); tegnSpiller();
+}
+function tegnSpiller() {
+  const p = spiller.paused, k = $('#spillerark .storspill');
+  $('#sangnavn').textContent = sanger[sangNr].navn;
+  $('#nestesang').textContent = sanger.length > 1 ? 'Neste: ' + sanger[(sangNr + 1) % sanger.length].navn : '';
+  k.innerHTML = p ? SPILLIKON : PAUSEIKON; k.setAttribute('aria-label', p ? 'Spill' : 'Pause');
+  $('#spillerark').classList.toggle('spiller', !p); visTid();
+}
+function visTid(t = spiller.currentTime) {
+  const spol = $('#spol'); if (!spol || (drar && arguments.length === 0)) return;
+  const l = spiller.duration, ok = Number.isFinite(l) && l > 0;
+  spol.disabled = !ok; spol.max = ok ? Math.floor(l) : 1; if (!drar) spol.value = Math.floor(t);
+  spol.style.setProperty('--andel', (ok ? Math.min(100, t / l * 100) : 0) + '%'); spol.setAttribute('aria-valuetext', `${klokkeslett(t)} av ${klokkeslett(l)}`);
+  $('#tidnaa').textContent = klokkeslett(t); $('#tidslutt').textContent = klokkeslett(l);
+}
+function spolTil(t) { const l = spiller.duration; if (!Number.isFinite(l)) return; spiller.currentTime = Math.max(0, Math.min(l - .5, t)); visTid(); }
+const forrigeSang = () => spiller.currentTime > 3 || sanger.length < 2 ? spolTil(0) : spillSang(sangNr - 1);
+['timeupdate', 'durationchange', 'loadedmetadata', 'seeked'].forEach(h => spiller.addEventListener(h, () => { if ($('#spillerark').open) visTid(); }));
 const arkMusikk = () => sangIGang() ? `<button data-m="spill" aria-label="${spiller.paused ? 'Spill musikk' : 'Pause musikken'}">${spiller.paused ? SPILLIKON : PAUSEIKON}</button>` : '';
 const musikkKnapp = () => sanger.length && !sangIGang() ? `<p style="margin-top:12px"><button class="knapp lys" data-m="spill">${spiller.paused ? 'Sett på musikk' : 'Pause musikken'}</button></p>` : '';
 function visMusikk() {
@@ -93,7 +129,7 @@ function visMusikk() {
 function spillSang(nr) {
   if (!sanger.length) return; sangNr = (nr + sanger.length) % sanger.length; spiller.src = sanger[sangNr].url;
   spiller.play().catch(e => { if (e.name !== 'AbortError') meld(navigator.onLine ? 'Denne sangen lar seg ikke spille av' : 'Denne sangen trenger nett'); });
-  try { navigator.mediaSession.metadata = new MediaMetadata({ title: sanger[sangNr].navn, artist: 'Stødig' }); navigator.mediaSession.setActionHandler('nexttrack', () => spillSang(sangNr + 1)); navigator.mediaSession.setActionHandler('previoustrack', () => spillSang(sangNr - 1)); } catch {}
+  try { navigator.mediaSession.metadata = new MediaMetadata({ title: sanger[sangNr].navn, artist: 'Stødig' }); navigator.mediaSession.setActionHandler('nexttrack', () => spillSang(sangNr + 1)); navigator.mediaSession.setActionHandler('previoustrack', forrigeSang); navigator.mediaSession.setActionHandler('seekto', d => spolTil(d.seekTime)); } catch {}
 }
 spiller.addEventListener('ended', () => spillSang(sangNr + 1));
 ['play', 'pause'].forEach(h => spiller.addEventListener(h, () => visMusikk()));
@@ -116,7 +152,7 @@ document.addEventListener('click', e => {
     en: () => { const id = nesteOvelse(); if (id) { bareEn = true; visDag = iDag(); apne(id); } },
     fakta: () => { faktaNr++; tegn(); },
     spill: () => { if (!spiller.paused) spiller.pause(); else if (spiller.src) spiller.play().catch(() => spillSang(sangNr)); else spillSang(sangNr); },
-    neste: () => spillSang(sangNr + 1), stopp: () => { spiller.pause(); spiller.removeAttribute('src'); visMusikk(); }, sang: () => spillSang(nr), fjern: () => fjernSang(nr).catch(() => meld('Sangen ble ikke fjernet. Prøv igjen')),
+    neste: () => spillSang(sangNr + 1), stopp: () => { spiller.pause(); spiller.removeAttribute('src'); visMusikk(); }, sang: () => { if (!(nr === sangNr && sangIGang())) spillSang(nr); apneSpiller(); }, vis: apneSpiller, lukkspiller: () => $('#spillerark').close(), forrige: forrigeSang, tilbake15: () => spolTil(spiller.currentTime - 15), fram15: () => spolTil(spiller.currentTime + 15), fjern: () => fjernSang(nr).catch(() => meld('Sangen ble ikke fjernet. Prøv igjen')),
     legg: () => $('#lydfil').click()
   })[b.dataset.m]?.();
 });

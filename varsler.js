@@ -63,7 +63,7 @@ function varselHtml() {
   if (!kanVarsle() || (/iPhone|iPad/.test(navigator.userAgent) && !erIkon())) return '<p>Legg appen på Hjem-skjermen og åpne den fra ikonet. Da kan du slå på varsler her.</p>';
   if (Notification.permission === 'denied') return '<p>Varsler er sperret på denne telefonen. Åpne <b>Innstillinger</b>, velg <b>Varslinger</b> og <b>Stødig</b>, og slå på <b>Tillat varslinger</b>. Kom så tilbake hit.</p>';
   return vs.paa && Notification.permission === 'granted'
-    ? '<p>Varsler er på. Du får beskjed klokken 9 og 18, men ikke når dagens økter er gjort.</p><p><button class="knapp lys" data-v="test">Send et testvarsel</button><button class="knapp lys" data-v="av">Slå av varsler</button></p>'
+    ? '<p>Varsler er på. Du får beskjed klokken 9 og 18, men ikke når dagens økter er gjort. Lørdager klokken 14 kommer nedtellingen til Hellas.</p><p><button class="knapp lys" data-v="test">Send et testvarsel</button><button class="knapp lys" data-v="av">Slå av varsler</button></p>'
     : '<p>Få beskjed klokken 9 og 18. Er du ferdig for dagen, slipper du.</p><p><button class="knapp" data-v="paa">Slå på varsler</button></p><p class="dempet">Tjenesten lagrer telefonens varslingsadresse og om dagens økter er gjort. Navn og resultater blir på telefonen.</p>';
 }
 function varselKort() {
