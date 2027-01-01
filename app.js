@@ -1,6 +1,6 @@
 'use strict';
 /* Alt lagres bare på denne telefonen, under nøkkelen LAGER. */
-const VERSJON = 8; // vises nederst under Hjelp
+const VERSJON = 11; // vises nederst under Info
 const LAGER = 'stodig-v1', START = '2027-01-01';
 const $ = s => document.querySelector(s);
 const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -33,7 +33,7 @@ function planFor(k) {
   return { type, navn: p.navn, morgen, kveld, trinn: t, alle: [...morgen, ...kveld] };
 }
 const dose = (id, t, kort) => kort ? { gatur: 'En kort tur, omtrent 10 minutter', marsj: '1 minutt' }[id] || OVELSER[id].dose[0] : OVELSER[id].dose[t - 1];
-const sum = d => d.gjort.length + (d.ekstra || 0); // ekstra = utfordringer fra siden Umotivert
+const sum = d => d.gjort.length + (d.ekstra || 0); // ekstra = kubber fra de gamle utfordringene, beholdes så ingen mister noe
 const antall = k => sum(dagen(k));
 const totalt = () => Object.values(data.dager).reduce((s, d) => s + sum(d), 0);
 const ukesum = k => { const m = mandag(k); let s = 0; for (let i = 0; i < 7; i++) s += antall(pluss(m, i)); return s; };
@@ -92,9 +92,9 @@ document.addEventListener('focusout', () => setTimeout(rettOpp, 120));
 let fane = 'idag', visDag = iDag(), nyKubbe = false, sistIdag = iDag();
 const IKON = {
   idag: '<path d="M4 11l8-7 8 7v9H4z"/><path d="M9 20v-5h6v5"/>', framgang: '<path d="M5 20v-6M12 20V9M19 20V4"/>',
-  ovelser: '<circle cx="13" cy="4.5" r="2"/><path d="M8 21l3-7 3 3v4M7 11l4-3 3 1 3 3M11 8l0 6"/>', umotivert: '<path d="M12 3q1 4 4 6.500a6.500 6.500 0 1 1-9.500 1q1 1.500 2.500 1.500Q8 7 12 3z"/>', hjelp: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.4 2.3q-.9.5-.9 1.7M12 17v.1"/>'
+  ovelser: '<circle cx="13" cy="4.5" r="2"/><path d="M8 21l3-7 3 3v4M7 11l4-3 3 1 3 3M11 8l0 6"/>', umotivert: '<path d="M12 3q1 4 4 6.500a6.500 6.500 0 1 1-9.500 1q1 1.500 2.500 1.500Q8 7 12 3z"/>', hjelp: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5.500M12 7.500v.1"/>'
 };
-const FANER = { idag: 'I dag', framgang: 'Framgang', ovelser: 'Øvelser', umotivert: 'Umotivert', hjelp: 'Hjelp' };
+const FANER = { idag: 'I dag', framgang: 'Framgang', ovelser: 'Øvelser', umotivert: 'Umotivert', hjelp: 'Info' };
 
 function tegnMeny() {
   $('#meny').hidden = !data.klar; $('#meny').style.display = data.klar ? '' : 'none';
@@ -208,8 +208,7 @@ function sideOvelser() {
     g.map(([n, ids, nar]) => `<section class="del"><h2>${n}</h2><p class="dempet">${nar}.</p><ul class="liste">${ids.filter(id => (OVELSER[id].fraTrinn || 1) <= v).map(id => `<li><button class="rad" data-apne="${id}" data-se="1"><b>${OVELSER[id].navn}</b><span>${(OVELSER[id].fraTrinn || 1) === v && v > 1 ? 'Ny på dette trinnet: ' : ''}${dose(id, v)}</span></button></li>`).join('')}</ul></section>`).join('');
 }
 function sideHjelp() {
-  return `<header class="sidetopp"><h1>Hjelp</h1></header>
-  <section class="del"><div class="boks stopp"><h2>Når du skal stoppe og ringe</h2>${STOPP}</div></section>
+  return `<header class="sidetopp"><h1>Informasjon</h1></header>
   <section class="del tekst"><h2>Trinnene</h2><p>Programmet har fire trinn. Regn med omtrent tre uker på hvert, men ta den tiden du trenger. Er det for lett, kan du ta trinntesten når som helst.</p>
     ${trinnvalg(data.trinn)}
     <h3>Trinntesten</h3><p>Testen har to deler, og begge brukes av helsepersonell til å måle styrke og balanse:</p>
@@ -234,7 +233,7 @@ function stoppKlokke() { clearInterval(klokke); klokke = null; try { vaaken?.rel
 function tell(sek, vis, ferdig) { const slutt = Date.now() + sek * 1000; let sist = sek; vis(sek); clearInterval(klokke); klokke = setInterval(() => { const n = Math.max(0, Math.ceil((slutt - Date.now()) / 1000)); if (n !== sist) { sist = n; vis(n); } if (n <= 0) { clearInterval(klokke); klokke = null; ferdig(); } }, 100); }
 const tid = s => s >= 60 ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` : String(s);
 
-function visArk(html) { stoppKlokke(); const a = $('#ark'); a.innerHTML = html; if (!a.open) a.showModal(); a.scrollTop = 0; }
+function visArk(html) { stoppKlokke(); const a = $('#ark'); a.innerHTML = html; $('#ark .arktopp > button')?.insertAdjacentHTML('beforebegin', `<span class="arkmusikk">${arkMusikk()}</span>`); if (!a.open) a.showModal(); a.scrollTop = 0; }
 function lukkArk() { stoppKlokke(); $('#ark').close(); }
 $('#ark').addEventListener('close', () => { stoppKlokke(); aapen = null; bareEn = false; tegn(); });
 
@@ -357,7 +356,7 @@ async function hent(fil) {
   try {
     const d = JSON.parse(await fil.text()), D = /^\d{4}-\d\d-\d\d$/;
     if (!d || typeof d.dager !== 'object' || !d.dager || ![1, 2, 3, 4].includes(d.trinn) || !Array.isArray(d.tester)) throw 0;
-    const dager = {}; for (const [k, v] of Object.entries(d.dager)) if (D.test(k)) dager[k] = { gjort: [...new Set(v.gjort)].filter(x => Object.hasOwn(OVELSER, x)), form: ['bra', 'sliten', 'darlig'].includes(v.form) ? v.form : '', folelse: ['lett', 'passe', 'tung'].includes(v.folelse) ? v.folelse : '', trinn: [1, 2, 3, 4].includes(v.trinn) ? v.trinn : 1, ekstra: Number.isInteger(v.ekstra) ? Math.min(MAKS_UTFORDRINGER, Math.max(0, v.ekstra)) : 0 };
+    const dager = {}; for (const [k, v] of Object.entries(d.dager)) if (D.test(k)) dager[k] = { gjort: [...new Set(v.gjort)].filter(x => Object.hasOwn(OVELSER, x)), form: ['bra', 'sliten', 'darlig'].includes(v.form) ? v.form : '', folelse: ['lett', 'passe', 'tung'].includes(v.folelse) ? v.folelse : '', trinn: [1, 2, 3, 4].includes(v.trinn) ? v.trinn : 1, ekstra: Number.isInteger(v.ekstra) ? Math.min(3, Math.max(0, v.ekstra)) : 0 };
     const ny = { ...tom(), navn: String(d.navn || '').slice(0, 30), klar: true, trinn: d.trinn, trinnFra: D.test(d.trinnFra) ? d.trinnFra : START, dager, tester: d.tester.filter(x => Object.hasOwn(TESTER, x.type) && D.test(x.dato) && Number.isFinite(x.verdi)).map(x => ({ type: x.type, dato: x.dato, verdi: x.verdi })) };
     spor('Hente inn kopien?', 'Kopien erstatter framgangen som ligger på telefonen nå.', 'Ja, hent inn', () => { data = ny; visTrinn = data.trinn; lagre(); lukkArk(); meld('Kopien er hentet inn'); });
   } catch { meld('Denne filen er ikke en kopi fra appen'); }

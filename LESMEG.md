@@ -51,7 +51,7 @@ Varslene vises ikke i kalenderen. De slås av samme sted.
 | --- | --- |
 | `ovelser.js` | Øvelser, doser på de fire trinnene, ukeplan og tegninger |
 | `app.js` | Sidene, avkryssing, nedtelling, tester og framgang |
-| `motivasjon.js` | Siden Umotivert: utfordringer, fakta, reisedato og musikk |
+| `motivasjon.js` | Siden Umotivert: fakta, reisedato og musikk |
 | `varsler.js` | Varsler fra appen. Her limes adressen til Cloudflare inn |
 | `varseltjeneste/` | Koden og oppskriften til Cloudflare |
 | `stil.css` | Farger og størrelser |
@@ -67,4 +67,4 @@ Push endringene, så får telefonen den nye versjonen neste gang appen åpnes me
 - Hver kveld: et par minutter balanse.
 - Fire trinn, omtrent tre uker på hvert. Trinntesten åpner neste trinn og kan tas når som helst. Appen foreslår den etter åtte styrkeøkter, hvis de to siste ikke kjentes tunge. Kravene ligger i `KRAV` i `app.js`.
 
-De fleste øvelsene og doseringen bygger på Otago-programmet. Kildene ligger under **Hjelp** i appen. Appen erstatter ikke råd fra lege eller fysioterapeut.
+De fleste øvelsene og doseringen bygger på Otago-programmet. Kildene ligger under **Info** i appen. Appen erstatter ikke råd fra lege eller fysioterapeut.

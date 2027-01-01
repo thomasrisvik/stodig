@@ -72,7 +72,7 @@ function varselKort() {
 }
 document.addEventListener('click', e => {
   const v = e.target.closest('[data-v]')?.dataset.v; if (!v) return;
-  ({ paa: slaaPaa, av: slaaAv, test: testVarsel, nei: () => { vs.nei = true; lagreVs(); tegn(); meld('Du finner varslene under Hjelp'); } })[v]?.();
+  ({ paa: slaaPaa, av: slaaAv, test: testVarsel, nei: () => { vs.nei = true; lagreVs(); tegn(); meld('Du finner varslene under Info'); } })[v]?.();
 });
 async function startVarsler() {
   if (!varselUrl() || !kanVarsle()) return;
